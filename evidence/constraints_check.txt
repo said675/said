@@ -1,0 +1,6 @@
+A03: ERROR duplicate key value violates unique constraint "clients_contact_phone_key"
+A04: ERROR insert or update on table "gadget" violates foreign key constraint "gadget_client_id_fkey"
+A07: ERROR new row for relation "order_line" violates check constraint "order_line_amount_check"
+A08: ERROR duplicate key value violates unique constraint "gadget_unit_serial_key"
+A09: ERROR new row for relation "work" violates check constraint "work_rate_check"
+Все ограничения сработали, данные не изменены.

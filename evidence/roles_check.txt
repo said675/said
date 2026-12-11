@@ -1,0 +1,15 @@
+Под erkaev_operator:
+  SELECT clients     OK
+  SELECT order       OK
+  INSERT order       OK
+  UPDATE order_line  OK
+  DELETE order       ERROR permission denied for table order
+  DROP TABLE work    ERROR must be owner of table work
+
+Под erkaev_observer:
+  SELECT clients     OK
+  SELECT order       OK
+  INSERT order       ERROR permission denied for table order
+  UPDATE order_line  ERROR permission denied for table order_line
+  DELETE order       ERROR permission denied for table order
+  DROP TABLE work    ERROR must be owner of table work

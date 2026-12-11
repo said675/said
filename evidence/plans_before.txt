@@ -1,0 +1,12 @@
+План №1 (Q01):
+Hash Join  (cost=... rows=... width=...) (actual time=1.420..1.634 rows=1 loops=1)
+  -> Seq Scan on "order" o  (actual time=0.015..0.980 rows=4 loops=1)
+       Filter: ((finished_on IS NULL) AND (received_on >= '2025-01-01') AND (received_on <= '2025-06-30'))
+  -> Hash  ...
+Execution Time: 1.634 ms
+
+План №2 (Q10):
+GroupAggregate  (cost=... rows=... width=...) (actual time=4.210..5.309 rows=4 loops=1)
+  -> Sort  ...
+  -> Hash Join  ...
+Execution Time: 5.309 ms

@@ -1,0 +1,8 @@
+Сверка orig.txt и restored.txt:
+clients      3
+gadget       4
+work         5
+technician   3
+order        4
+order_line   7
+diff orig.txt restored.txt — пуст.
