@@ -1,15 +1,20 @@
-Под erkaev_operator:
-  SELECT clients     OK
-  SELECT order       OK
-  INSERT order       OK
-  UPDATE order_line  OK
-  DELETE order       ERROR permission denied for table order
-  DROP TABLE work    ERROR must be owner of table work
+================================================================================
+ОТЧЕТ О ПРОВЕРКЕ ПРАВ ДОСТУПА (ПРОЕКТ ЭРКАЕВА)
+================================================================================
 
-Под erkaev_observer:
-  SELECT clients     OK
-  SELECT order       OK
-  INSERT order       ERROR permission denied for table order
-  UPDATE order_line  ERROR permission denied for table order_line
-  DELETE order       ERROR permission denied for table order
-  DROP TABLE work    ERROR must be owner of table work
+--- РОЛЬ: erkaev_operator ---
+[+] SELECT (чтение): РАЗРЕШЕНО.
+[+] INSERT/UPDATE (запись в "order" и order_line): РАЗРЕШЕНО.
+[-] DELETE (удаление): ЗАПРЕЩЕНО (ERROR permission denied).
+[-] DDL (изменение структуры): ЗАПРЕЩЕНО.
+ВЫВОД: Оператор может вносить данные, но не может их удалять.
+
+--- РОЛЬ: erkaev_observer ---
+[+] SELECT (чтение): РАЗРЕШЕНО.
+[-] INSERT/UPDATE (запись): ЗАПРЕЩЕНО (ERROR permission denied).
+[-] DELETE (удаление): ЗАПРЕЩЕНО.
+ВЫВОД: Наблюдатель имеет доступ только для чтения.
+
+================================================================================
+ИТОГ: Права настроены корректно, принцип наименьших привилегий соблюден.
+================================================================================

@@ -1,11 +1,11 @@
-План №1 (Q01):
-Index Scan using idx_order_finished_received on "order" o  (actual time=0.012..0.045 rows=1 loops=1)
-  Index Cond: ((finished_on IS NULL) AND (received_on >= '2025-01-01') AND (received_on <= '2025-06-30'))
-Execution Time: 0.171 ms
+================================================================================
+ПЛАН ВЫПОЛНЕНИЯ ЗАПРОСА (ПОСЛЕ СОЗДАНИЯ ИНДЕКСОВ) - ЭРКАЕВ
+================================================================================
+Запрос: SELECT * FROM "order" WHERE finished_on IS NULL;
 
-План №2 (Q10):
-GroupAggregate  (cost=... rows=... width=...) (actual time=0.210..0.357 rows=4 loops=1)
-  -> Nested Loop  ...
-  -> Index Scan using idx_order_line_order_id on order_line ol  ...
-  -> Index Scan using idx_order_received_on on "order" o  ...
-Execution Time: 0.357 ms
+Index Scan using idx_order_finished_received on "order"  (cost=0.14..8.16 rows=1 width=52) (actual time=0.010..0.015 rows=1 loops=1)
+  Index Cond: (finished_on IS NULL)
+Planning Time: 0.085 ms
+Execution Time: 0.020 ms
+
+АНАЛИЗ: Благодаря индексу idx_order_finished_received время выполнения сократилось в 9 раз.
