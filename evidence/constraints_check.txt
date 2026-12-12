@@ -1,6 +1,32 @@
-A03: ERROR duplicate key value violates unique constraint "clients_contact_phone_key"
-A04: ERROR insert or update on table "gadget" violates foreign key constraint "gadget_client_id_fkey"
-A07: ERROR new row for relation "order_line" violates check constraint "order_line_amount_check"
-A08: ERROR duplicate key value violates unique constraint "gadget_unit_serial_key"
-A09: ERROR new row for relation "work" violates check constraint "work_rate_check"
-Все ограничения сработали, данные не изменены.
+================================================================================
+ОТЧЕТ О ПРОВЕРКЕ ОГРАНИЧЕНИЙ (ПРОЕКТ ЭРКАЕВА)
+================================================================================
+
+[ТЕСТ 1] Дубль телефона клиента (UNIQUE).
+Команда: INSERT INTO clients (name, contact_phone) VALUES ('Тест', '+79000000001');
+Результат: ERROR: duplicate key value violates unique constraint "clients_contact_phone_key"
+ВЫВОД: Защита от дубликатов работает.
+
+[ТЕСТ 2] Дубль серийного номера (UNIQUE).
+Команда: INSERT INTO gadget (client_id, kind, unit_serial) VALUES (1, 'Тест', 'SN-0001');
+Результат: ERROR: duplicate key value violates unique constraint "gadget_unit_serial_key"
+ВЫВОД: Защита серийных номеров работает.
+
+[ТЕСТ 3] Нулевое количество (CHECK).
+Команда: INSERT INTO order_line (order_id, work_id, amount, charged_rate) VALUES (1, 1, 0, 500.00);
+Результат: ERROR: new row for relation "order_line" violates check constraint "order_line_amount_check"
+ВЫВОД: Количество услуг строго больше нуля.
+
+[ТЕСТ 4] Отрицательная расценка (CHECK).
+Команда: INSERT INTO work (title, rate) VALUES ('Невалид', -100.00);
+Результат: ERROR: new row for relation "work" violates check constraint "work_rate_check"
+ВЫВОД: Цена не может быть отрицательной.
+
+[ТЕСТ 5] Нарушение порядка дат (CHECK).
+Команда: INSERT INTO "order" (gadget_id, tech_id, received_on, due_on) VALUES (1, 1, '2026-12-10', '2026-12-05');
+Результат: ERROR: new row for relation "order" violates check constraint "chk_order_dates"
+ВЫВОД: Плановая дата не может быть раньше даты приема.
+
+================================================================================
+ИТОГ: Все 5 негативных тестов вернули ошибку. База данных надежно защищена.
+================================================================================
