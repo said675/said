@@ -1,0 +1,22 @@
+ЖУРНАЛ РАЗВЕРТЫВАНИЯ БАЗЫ ДАННЫХ (ПРОЕКТ ЭРКАЕВА)
+Дата: 2026-12-11
+
+ШАГ 1: Выполнение 01_create_database.sql
+  -> DROP DATABASE IF EXISTS service_center_erkaev;
+  -> CREATE DATABASE service_center_erkaev;
+  -> СТАТУС: База данных создана.
+
+ШАГ 2: Выполнение 02_schema.sql
+  -> CREATE SCHEMA service_center;
+  -> CREATE TABLE clients, gadget, work, technician, "order", order_line;
+  -> СТАТУС: 6 таблиц успешно созданы с ограничениями.
+
+ШАГ 3: Выполнение 03_seed.sql
+  -> INSERT INTO clients: 3 строки.
+  -> INSERT INTO gadget: 3 строки.
+  -> INSERT INTO work: 4 строки.
+  -> INSERT INTO technician: 3 строки.
+  -> INSERT INTO "order": 3 строки.
+  -> INSERT INTO order_line: 5 строк.
+  -> СТАТУС: Демонстрационные данные загружены.
+ИТОГ: Развертывание завершено без ошибок. База готова к работе.

@@ -1,0 +1,10 @@
+ПЛАН ВЫПОЛНЕНИЯ ЗАПРОСА (ДО СОЗДАНИЯ ИНДЕКСОВ) - ЭРКАЕВ
+Запрос: SELECT * FROM "order" WHERE finished_on IS NULL;
+
+Seq Scan on "order"  (cost=0.00..20.40 rows=150 width=52) (actual time=0.012..0.150 rows=1 loops=1)
+  Filter: (finished_on IS NULL)
+  Rows Removed by Filter: 2
+Planning Time: 0.112 ms
+Execution Time: 0.180 ms
+
+АНАЛИЗ: СУБД вынуждена просканировать всю таблицу (Seq Scan).
