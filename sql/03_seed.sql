@@ -1,47 +1,60 @@
--- УП 11.01 — Демонстрационный набор данных
-
 SET search_path TO service_center, public;
 
--- Клиенты
-INSERT INTO clients (name, contact_phone, email) VALUES
- ('Иванов Иван Иванович',   '+79001112233', 'ivanov@mail.ru'),
- ('Петрова Анна Сергеевна', '+79004445566', 'petrova@yandex.ru'),
- ('Сидоров Олег Петрович',  '+79007778899', 'sidorov@gmail.com');
+-- 20 клиентов (один клиент без заказов будет естественно, т.к. заказов меньше)
+INSERT INTO clients (name, contact_phone, email)
+SELECT 'Клиент ' || i,
+       '+7900' || lpad(i::text, 7, '0'),
+       'client' || i || '@example.com'
+FROM generate_series(1, 20) i;
 
--- Гаджеты (owner убран, client_id — INT FK)
-INSERT INTO gadget (kind, maker, mark, unit_serial, client_id) VALUES
- ('Смартфон', 'Samsung', 'Galaxy S21',      'SN-SAM-001', 1),
- ('Ноутбук',  'Lenovo',  'ThinkPad X1',     'SN-LEN-002', 1),
- ('Планшет',  'Apple',   'iPad Air',        'SN-APL-003', 2),
- ('Смартфон', 'Xiaomi',  'Redmi Note 12',   'SN-XIA-004', 3);
+-- 30 устройств
+INSERT INTO gadget (kind, maker, mark, unit_serial, client_id)
+SELECT CASE WHEN i % 3 = 0 THEN 'Ноутбук'
+            WHEN i % 3 = 1 THEN 'Смартфон'
+            ELSE 'Планшет' END,
+       'Brand' || i,
+       'Model' || i,
+       'SN-' || lpad(i::text, 5, '0'),
+       (i % 20) + 1
+FROM generate_series(1, 30) i;
 
--- Работы
-INSERT INTO work (title, rate) VALUES
- ('Замена экрана',          5000.00),
- ('Замена аккумулятора',    2500.00),
- ('Чистка от пыли',         1200.00),
- ('Перепрошивка ПО',        3000.00),
- ('Замена разъёма питания', 1800.00);
-
--- Техники
+-- 5 сотрудников (один может остаться без заказов при распределении)
 INSERT INTO technician (full_name, position) VALUES
- ('Кузнецов Артём Викторович', 'Старший техник'),
- ('Морозова Елена Игоревна',   'Техник'),
- ('Волков Дмитрий Андреевич',  'Мастер-приёмщик');
+('Иванов Алексей', 'Мастер'),
+('Петров Дмитрий', 'Инженер'),
+('Сидорова Анна', 'Мастер'),
+('Кузнецов Игорь', 'Техник'),
+('Морозова Елена', 'Менеджер');
 
--- Заказы
-INSERT INTO "order" (gadget_id, tech_id, received_on, due_on, finished_on) VALUES
- (1, 1, '2025-02-01', '2025-02-03', '2025-02-02'),
- (2, 2, '2025-02-05', '2025-02-10', '2025-02-09'),
- (3, 1, '2025-02-07', '2025-02-08', NULL),
- (4, 3, '2025-02-10', '2025-02-12', '2025-02-11');
+-- 10 услуг
+INSERT INTO work (title, rate) VALUES
+('Диагностика', 500.00),
+('Замена экрана', 4500.00),
+('Чистка от пыли', 1200.00),
+('Переустановка ОС', 2000.00),
+('Замена АКБ', 2500.00),
+('Замена разъёма питания', 1800.00),
+('Восстановление данных', 4000.00),
+('Пайка микросхем', 3500.00),
+('Замена клавиатуры', 3000.00),
+('Настройка ПО', 900.00);
 
--- Позиции заказов
-INSERT INTO order_line (order_id, work_id, amount, charged_rate) VALUES
- (1, 1, 1, 5000.00),
- (1, 3, 1, 1200.00),
- (2, 2, 1, 2500.00),
- (2, 4, 1, 3000.00),
- (3, 1, 1, 5200.00),
- (4, 5, 1, 1800.00),
- (4, 3, 1, 1200.00);
+-- 50 заказов с разными статусами
+INSERT INTO "order" (gadget_id, tech_id, received_on, due_on, finished_on, status)
+SELECT (i % 30) + 1,
+       (i % 5) + 1,
+       DATE '2026-01-01' + (i % 60),
+       DATE '2026-01-01' + (i % 60) + 7,
+       CASE WHEN i % 4 = 0 THEN DATE '2026-01-01' + (i % 60) + 3 ELSE NULL END,
+       CASE WHEN i % 4 = 0 THEN 'completed'
+            WHEN i % 4 = 1 THEN 'in_progress'
+            WHEN i % 4 = 2 THEN 'accepted'
+            ELSE 'cancelled' END
+FROM generate_series(1, 50) i;
+
+-- 100 позиций (по 2 на заказ)
+INSERT INTO order_line (order_id, work_id, amount, charged_rate)
+SELECT o.id, (o.id % 10) + 1, 1, w.rate
+FROM "order" o
+JOIN work w ON w.id = (o.id % 10) + 1
+CROSS JOIN generate_series(1, 2);
