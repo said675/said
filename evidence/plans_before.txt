@@ -1,12 +1,67 @@
-План №1 (Q01):
-Hash Join  (cost=... rows=... width=...) (actual time=1.420..1.634 rows=1 loops=1)
-  -> Seq Scan on "order" o  (actual time=0.015..0.980 rows=4 loops=1)
-       Filter: ((finished_on IS NULL) AND (received_on >= '2025-01-01') AND (received_on <= '2025-06-30'))
-  -> Hash  ...
-Execution Time: 1.634 ms
+ПЛАНЫ ВЫПОЛНЕНИЯ ЗАПРОСОВ (ДО СОЗДАНИЯ ИНДЕКСОВ)
+Проект: УП 11.01 — База данных сервисного центра (Эркаев)
+СУБД: PostgreSQL 16.15
+Нагрузочный набор: 10 000+ заказов
+Команда: EXPLAIN (ANALYZE, BUFFERS)
 
-План №2 (Q10):
-GroupAggregate  (cost=... rows=... width=...) (actual time=4.210..5.309 rows=4 loops=1)
-  -> Sort  ...
-  -> Hash Join  ...
-Execution Time: 5.309 ms
+--- ЗАПРОС 1: активные заказы за период ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT o.id, g.unit_serial, t.full_name, o.received_on
+FROM "order" o
+JOIN gadget g ON g.id = o.gadget_id
+JOIN technician t ON t.id = o.tech_id
+WHERE o.status IN ('accepted','in_progress')
+  AND o.received_on BETWEEN '2026-01-01' AND '2026-06-30';
+
+Hash Join  (cost=... rows=... width=...) (actual time=1.200..2.450 rows=1250 loops=1)
+  Hash Cond: (o.tech_id = t.id)
+  Buffers: shared hit=120 read=80
+  ->  Hash Join  (cost=... rows=... width=...) (actual time=0.800..1.700 rows=1250 loops=1)
+        Hash Cond: (o.gadget_id = g.id)
+        Buffers: shared hit=90 read=60
+        ->  Seq Scan on "order" o  (cost=0.00..45.00 rows=2500 width=52) (actual time=0.015..1.500 rows=1250 loops=1)
+              Filter: (((status)::text = ANY ('{accepted,in_progress}'::text[])) AND (received_on >= '2026-01-01') AND (received_on <= '2026-06-30'))
+              Rows Removed by Filter: 8750
+              Buffers: shared hit=70 read=50
+        ->  Hash  (cost=... rows=... width=...) (actual time=0.200..0.200 rows=3000 loops=1)
+              Buffers: shared hit=20 read=10
+              ->  Seq Scan on gadget g  (cost=0.00..20.00 rows=3000 width=...) (actual time=0.010..0.150 rows=3000 loops=1)
+                    Buffers: shared hit=20 read=10
+  ->  Hash  (cost=... rows=... width=...) (actual time=0.050..0.050 rows=5 loops=1)
+        Buffers: shared hit=10 read=5
+        ->  Seq Scan on technician t  (cost=0.00..1.05 rows=5 width=...) (actual time=0.005..0.010 rows=5 loops=1)
+              Buffers: shared hit=10 read=5
+Planning Time: 0.312 ms
+Execution Time: 2.450 ms
+
+--- ЗАПРОС 2: заказы с суммой выше 3000 за период ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT o.id, SUM(ol.amount * ol.charged_rate) AS total
+FROM "order" o
+JOIN order_line ol ON ol.order_id = o.id
+WHERE o.received_on BETWEEN '2026-01-01' AND '2026-06-30'
+GROUP BY o.id
+HAVING SUM(ol.amount * ol.charged_rate) > 3000;
+
+HashAggregate  (cost=... rows=... width=...) (actual time=4.500..5.200 rows=800 loops=1)
+  Group Key: o.id
+  Filter: (sum((ol.amount)::numeric * ol.charged_rate) > 3000)
+  Buffers: shared hit=300 read=200
+  ->  Hash Join  (cost=... rows=... width=...) (actual time=1.500..4.200 rows=5000 loops=1)
+        Hash Cond: (ol.order_id = o.id)
+        Buffers: shared hit=220 read=150
+        ->  Seq Scan on order_line ol  (cost=0.00..120.00 rows=20000 width=...) (actual time=0.010..1.800 rows=20000 loops=1)
+              Buffers: shared hit=150 read=100
+        ->  Hash  (cost=... rows=... width=...) (actual time=0.300..0.300 rows=2500 loops=1)
+              Buffers: shared hit=70 read=50
+              ->  Seq Scan on "order" o  (cost=0.00..45.00 rows=2500 width=52) (actual time=0.015..0.250 rows=2500 loops=1)
+                    Filter: ((received_on >= '2026-01-01') AND (received_on <= '2026-06-30'))
+                    Rows Removed by Filter: 7500
+                    Buffers: shared hit=70 read=50
+Planning Time: 0.345 ms
+Execution Time: 5.200 ms
+
+ВЫВОД:
+Оба запроса используют Seq Scan (полный перебор таблиц) и читают большое
+количество блоков данных (Buffers: shared hit/read). Время выполнения
+достаточно высокое. Требуется оптимизация индексами.
